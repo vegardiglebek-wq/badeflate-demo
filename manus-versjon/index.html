@@ -1,28 +1,173 @@
-<!doctype html>
-<!-- 
-course package version: URwlSd2r
-rise_frontend sha: 03bb72f6d4ef00404642c355cdaf69c957986098
-ai_scenario sha: 70b61d0abb837aa21d0c7a8dc1d65e39abee0af4
-learn_distribution_frontend sha: c3e685fc141cdd429b7f90027ed58e346bbeb40d
-mondrian sha: 5638ebe5097357898febd25bfb23afee52a91249
-sandbox sha: 1fbe087a81c9af2d8952cdee9846cf6829beab89
- -->
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Badeflåte-instruks</title>
-    
-    <script type="application/json" id="__CONFIG__">
-      {"remoteManifest":{"ai_scenario":{".js":["ai-scenario/entry.js"]},"learn_distribution_frontend":{".js":["learn_dist/entry.js"]},"mondrian":{".js":["mondrian/entry.js"]}},"assetTargetPrefixes":{"media":"assets","font":"lib/fonts"},"loadOnlyInLms":false,"surface":"web-export"}
-    </script>
-    
-    <script src="lib/dist/77aa0c2e.js"></script>
-  </head>
-  <body>
-    <div id="app"></div>
-    
-      <script src="lib/rise/f8813b8f.js"></script>
-    
-  </body>
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sjøsetting av badeflåten</title>
+<style>
+  :root { --brand: #ff631e; --brand-dark: #c94612; --ink: #1f2328; --muted: #5c6670; --line: #e3e6ea; --ok: #1a7f37; --bad: #b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Georgia, "Merriweather", serif; color: var(--ink); line-height: 1.65; background: #fafafa; }
+  h1, h2, h3, button, .hint, .when, .step-no, select, label, .q, figcaption { font-family: system-ui, -apple-system, "Segoe UI", Lato, sans-serif; }
+  header { background: #fff; border-bottom: 4px solid var(--brand); }
+  .cover { width: 100%; max-height: 420px; object-fit: cover; object-position: center 35%; display: block; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 1.5rem 1.25rem; }
+  header h1 { font-size: 2rem; line-height: 1.2; margin: .5rem 0 1rem; }
+  h2 { font-size: 1.45rem; margin: 2.5rem 0 .5rem; line-height: 1.3; }
+  h3 { font-size: 1.15rem; margin: .5rem 0; }
+  img { max-width: 100%; height: auto; }
+  figure { margin: 2rem 0; }
+  figure img { width: 100%; border-radius: 8px; display: block; }
+  figcaption { color: var(--muted); font-size: .95rem; margin-top: .5rem; }
+  .impact { border-left: 6px solid var(--brand); background: #fff4ee; padding: 1.25rem 1.5rem; margin: 2rem 0; font-size: 1.15rem; }
+  ol.numbered { padding-left: 1.4rem; } ol.numbered li { margin: .4rem 0; padding-left: .3rem; }
+  button { font-size: 1rem; cursor: pointer; }
+  .continue { text-align: center; margin: 3rem 0 1rem; }
+  .continue button, .check, .restart { margin-top: 1rem; background: var(--brand); color: #fff; border: 0; border-radius: 999px; padding: .75rem 2rem; font-weight: 600; }
+  .continue button:hover, .check:hover, .restart:hover { background: var(--brand-dark); }
+  .hint { color: var(--muted); font-size: .95rem; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+  .flashcard { position: relative; min-height: 240px; border: 1px solid var(--line); border-radius: 12px; background: #fff; padding: 0; text-align: left; font-family: inherit; box-shadow: 0 2px 6px rgba(0,0,0,.08); overflow: hidden; }
+  .flashcard .face { padding: 1rem; height: 100%; }
+  .flashcard .back { display: none; } .flashcard[aria-pressed="true"] .front { display: none; } .flashcard[aria-pressed="true"] .back { display: block; background: #fff4ee; }
+  .card-img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; display: block; }
+  .card-img.small { height: 110px; margin-bottom: .5rem; }
+  .card-label { display: block; margin-top: .6rem; font-weight: 700; font-family: system-ui, sans-serif; }
+  .timeline { list-style: none; padding: 0; border-left: 3px solid var(--brand); margin-left: .5rem; }
+  .timeline li { position: relative; padding: 0 0 1.5rem 1.5rem; }
+  .timeline li::before { content: ""; position: absolute; left: -9px; top: .45rem; width: 15px; height: 15px; border-radius: 50%; background: var(--brand); }
+  .timeline .when { display: block; color: var(--brand-dark); font-weight: 700; font-size: .9rem; text-transform: uppercase; letter-spacing: .03em; }
+  .timeline p { margin: .2rem 0 0; }
+  .quiz, .sorting, .scenario, .process { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; margin: 2rem 0; }
+  .quiz .q { font-weight: 700; font-size: 1.1rem; margin-top: 0; }
+  .quiz label { display: block; padding: .6rem .8rem; border: 1px solid var(--line); border-radius: 8px; margin: .5rem 0; cursor: pointer; }
+  .quiz label:hover { border-color: var(--brand); }
+  .feedback { font-family: system-ui, sans-serif; font-weight: 600; min-height: 1.5em; }
+  .feedback.ok { color: var(--ok); } .feedback.bad { color: var(--bad); }
+  .sorting ul { list-style: none; padding: 0; }
+  .sorting li { display: grid; grid-template-columns: 1fr auto 1.5rem; gap: .75rem; align-items: center; padding: .6rem 0; border-bottom: 1px solid var(--line); }
+  .sorting select { padding: .4rem; font-size: .95rem; }
+  .mark { font-weight: 700; } .mark.ok { color: var(--ok); } .mark.bad { color: var(--bad); }
+  .process .slide { display: none; } .process .slide.on { display: block; }
+  .slide-img { width: 100%; max-height: 380px; object-fit: contain; background: #f2f2f2; border-radius: 8px; }
+  .step-no { display: inline-block; margin-top: .75rem; color: var(--brand-dark); font-weight: 700; font-size: .9rem; }
+  .process-nav { display: flex; justify-content: space-between; align-items: center; margin-top: 1rem; font-family: system-ui, sans-serif; }
+  .process-nav button { background: #fff; border: 1px solid var(--ink); border-radius: 999px; padding: .5rem 1.2rem; }
+  .process-nav button:disabled { opacity: .35; cursor: default; }
+  .bubble { background: #fff4ee; border-radius: 16px 16px 16px 4px; padding: 1rem 1.25rem; font-size: 1.05rem; }
+  .bubble p { margin: 0; }
+  .choices { display: grid; gap: .5rem; margin-top: 1rem; }
+  .choice { text-align: left; background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: .75rem 1rem; font-family: inherit; }
+  .choice:hover { border-color: var(--brand); }
+  .choice p { margin: 0; }
+  footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1rem; font-family: system-ui, sans-serif; }
+  a { color: var(--brand-dark); }
+</style>
+</head>
+<body>
+<header>
+  <img class="cover" src="assets/redningsvest.jpg" alt="Redningsvest" loading="lazy">
+  <div class="wrap">
+    <h1>Sjøsetting av badeflåten</h1>
+    <div class="prose"><p>Er du klar for å ta ansvar for vårens store dugnad? I dette kurset lærer du hvordan du planlegger og leder sjøsettingen av badeflåten i Herfell hyttevel. </p><p>Du får konkrete råd om alt fra tidsplan og organisering av frivillige til praktiske tips for plassering og sikkerhet. Sikre en trygg sjøsetting og legg grunnlaget for en flott badesesong!</p></div>
+  </div>
+</header>
+<main class="wrap">
+<section class="part"><h2>It takes a village</h2>
+<div class="prose"><p>Hver sommer ligger badeflåten midtveis mellom Odden og stupe-/hoppestedet. Den kommer ikke dit av seg selv.</p><p>Det krever litt planlegging to måneder i forveien, ti par sterke armer og riktig tidevann. Dette kurset viser deg hvordan sjøsette badeflåten.</p></div>
+<figure><a href="assets/flaten-bukta-plassering 2b.jpg" target="_blank" rel="noopener"><img class="" src="assets/flaten-bukta-plassering 2b.jpg" alt="Badelfåten på vann" loading="lazy"></a><figcaption><p>Badelfåten på vann</p></figcaption></figure>
+<div class="prose"><p>I dette kurset får du vite hva som kreves for å sjøsette badeflåten på en trygg og god måte. Her er målene du skal oppnå.</p></div>
+<ol class="numbered"><li>Planlegge og lede sjøsettingen av badeflåten</li><li>Sette opp tidslinje og velge tidspunkt etter tidevannet</li><li>Organisere de frivillige</li><li>Plassere flåten og moringene riktig</li></ol>
+<div class="prose"><p>Du trenger både riktig utstyr og nok folk. Her er en oversikt:</p></div>
+<h2>Utstyr og materiell</h2>
+<div class="prose"><p>Gå gjennom hvert kort for å bli kjent med alt utstyret du trenger og hvor det oppbevares.</p></div>
+<p class="hint">Trykk på et kort for å snu det.</p><div class="cards"><button class="flashcard" aria-pressed="false"><div class="face front"><img class="card-img" src="assets/flaten-bukta.jpg" alt="Badeflåten" loading="lazy"><span class="card-label">Badeflåten</span></div><div class="face back"><img class="card-img small" src="assets/flaten-bukta-1.jpg" alt="" loading="lazy"><div><p>Flåten står på gresssletta innenfor stranda og er klar til å bæres ut.</p></div></div></button><button class="flashcard" aria-pressed="false"><div class="face front"><img class="card-img" src="assets/Skjermbilde 2026-12-07 103.jpg" alt="Tre moringer" loading="lazy"><span class="card-label">Tre moringer</span></div><div class="face back"><div><p>Dette er en "moring". 3 stk av disse "ankrene" holder flåten stabilt på plass i vannet. De lagres sammen med flåten.</p></div></div></button><button class="flashcard" aria-pressed="false"><div class="face front"><img class="card-img" src="assets/badestige.jpg" alt="Badestige" loading="lazy"><span class="card-label">Badestige</span></div><div class="face back"><div><p>Festet på flåten. Må stå oppslått under løftet for å unngå skade.</p></div></div></button><button class="flashcard" aria-pressed="false"><div class="face front"><img class="card-img" src="assets/jolle.jpg" alt="Jolle og tau" loading="lazy"><span class="card-label">Jolle og tau</span></div><div class="face back"><div><p>Jolle og tau til å slepe flåten ut bukta må organiseres. Spør styret eller fiks på dugnaden.</p></div></div></button><button class="flashcard" aria-pressed="false"><div class="face front"><img class="card-img" src="assets/verktoy.jpg" alt="Verktøy" loading="lazy"><span class="card-label">Verktøy</span></div><div class="face back"><div><p>Ta med nødvendig verktøy for å feste og justere utstyr. Sjekk hva som trengs på forhånd: Kniv, skiftenøkkel, stort skrujern</p></div></div></button></div>
+<figure><a href="assets/mannskap2.jpg" target="_blank" rel="noopener"><img class="" src="assets/mannskap2.jpg" alt="Rekruttere ti voksne til å bære flåten." loading="lazy"></a><figcaption><p>Rekruttere ti voksne til å bære flåten.</p></figcaption></figure>
+<div class="impact"><p>Du trenger minst 10 voksne som kan bære flåten 15–25 meter fra gresssletta og ned i sjøen. Én person må kunne ro jolla.</p></div><div class="continue"><button>Fortsett</button></div></section>
+<section class="part" hidden><h2>Tidslinje for sjøsettingen</h2>
+<div class="prose"><p>Følg denne tidslinjen for å sikre at alt er klart til dugnaden.</p></div>
+<ol class="timeline"><li><span class="when">2 måneder før</span><strong>Sett det på agendaen</strong><p>Send e-post til styret i vellet og be dem sette sjøsetting av badeflåten på programmet for vårdugnaden.</p></li><li><span class="when">4 uker før</span><strong>Sjekk utstyret</strong><p>Gå gjennom sjekklisten for å sikre at alt utstyr er i god stand. Da rekker du å reparere før dugnaden.</p></li><li><span class="when">1 uke før</span><strong>Velg tidspunkt</strong><p>Sjekk tidevannstabellen og legg løftet til når vannet står høyest. Da blir det kortest mulig å bære flåten før den flyter.</p></li><li><span class="when">Dugnadsdagen</span><strong>Gjennomfør sjøsettingen</strong><p>Følg planen og gjennomfør sjøsettingen sammen med de frivillige.</p></li></ol>
+<h2>4-ukers sjekkliste: Slik sjekker du utstyret</h2>
+<div class="prose"><p>Bruk denne sjekklisten fire uker før dugnaden for å sikre at alt er i orden.</p><ul><li><p>Undersøk treverket for råte eller knekte bord.</p></li><li><p>Sjekk om det er hull eller sprekker i flottørene.</p></li><li><p>Skrap av skjell og tørket tare fra flottører og badestigen.</p></li><li><p>Kontroller at festene til moringer sitter godt.</p></li></ul></div>
+<div class="quiz" data-fc="Nettopp. Ved å velge høyvann, slipper du å bære flåten så langt før den flyter, noe som sparer ryggen." data-fi="Dette er ikke riktig. Det viktigste er å spare ryggen ved å bære flåten kortest mulig, og det gjør du ved høyvann."><p class="q">Hvorfor velger vi tidspunktet med høyest tidevann?</p><label><input type="radio" name="6b5ac6de-f235-4d29-89d8-72fe46e2a0e0" data-correct="false" data-feedback=""> Da er vannet varmest</label><label><input type="radio" name="6b5ac6de-f235-4d29-89d8-72fe46e2a0e0" data-correct="true" data-feedback=""> Da blir det kortest distanse å bære flåten før den flyter</label><label><input type="radio" name="6b5ac6de-f235-4d29-89d8-72fe46e2a0e0" data-correct="false" data-feedback=""> Da er det minst vind</label><label><input type="radio" name="6b5ac6de-f235-4d29-89d8-72fe46e2a0e0" data-correct="false" data-feedback=""> Da er det flest folk på stranda</label><button class="check">Sjekk svaret</button><p class="feedback" role="status"></p></div><div class="continue"><button>Fortsett</button></div></section>
+<section class="part" hidden><div class="prose"><p>Studer kartet før dugnaden, og ta det med på mobilen. Riktig plassering handler om sikkerhet: avstand til stupe-/hoppestedet og stigen mot Odden. Plasseringen er bekreftet.</p></div><div class="continue"><button>Fortsett</button></div></section>
+<section class="part" hidden><div class="process" data-i="0"><div class="slide"><img class="slide-img" src="assets/rak-rygg2.jpg" alt="Introduksjon til sjøsettingsprosessen" loading="lazy"><h3>Introduksjon til sjøsettingsprosessen</h3><p>Her er rekkefølgen du bør følge for en trygg  sjøsetting.</p></div><div class="slide"><img class="slide-img" src="assets/kart_herfell-badeflate det.jpg" alt="Se på kartet sammen" loading="lazy"><span class="step-no">Steg 1</span><h3>Se på kartet sammen</h3><p>Vis de frivillige hvor flåten og moringene skal ligge.</p></div><div class="slide"><img class="slide-img" src="assets/frivillige.jpg" alt="Samle mannskapet" loading="lazy"><span class="step-no">Steg 2</span><h3>Samle mannskapet</h3><p>Minst 10 voksne må være klare</p></div><div class="slide"><img class="slide-img" src="assets/stige-opp.jpg" alt="Slå opp badestigen" loading="lazy"><span class="step-no">Steg 3</span><h3>Slå opp badestigen</h3><p>Badestigen må stå oppslått, slik at den ikke stanger i bunnen på grunna.</p></div><div class="slide"><img class="slide-img" src="assets/rak-rygg.jpg" alt="HMS-brief" loading="lazy"><span class="step-no">Steg 4</span><h3>HMS-brief</h3><p>Bøy i knærne og hold ryggen rett. Løft og sett ned på felles kommando.</p></div><div class="slide"><img class="slide-img" src="assets/etapper.jpg" alt="Bær i etapper" loading="lazy"><span class="step-no">Steg 5</span><h3>Bær i etapper</h3><p>Bær flåten i etapper på ca. 5 meter. Etter hver etappe flyttes moringene også nedover mot stranda.</p></div><div class="slide"><img class="slide-img" src="assets/person-paa-flaten.jpg" alt="Flyter den?" loading="lazy"><span class="step-no">Steg 6</span><h3>Flyter den?</h3><p>Når flåten flyter, er dere langt nok ut.</p></div><div class="slide"><img class="slide-img" src="assets/transport.jpg" alt="Fest og slep" loading="lazy"><span class="step-no">Steg 7</span><h3>Fest og slep</h3><p>Én skyver flåten utover, én fester tauet mellom flåten og jolla. Roeren ror mot plasseringen på kartet.</p></div><div class="slide"><img class="slide-img" src="assets/plassering.jpg" alt="Plasser flåten" loading="lazy"><span class="step-no">Steg 8</span><h3>Plasser flåten</h3><p>Sjekk avstanden til hoppestedet og at badestigen vender mot stupestedet.</p></div><div class="slide"><img class="slide-img" src="assets/moringer.jpg" alt="Ankre opp" loading="lazy"><span class="step-no">Steg 9</span><h3>Ankre opp</h3><p>Legg først de to moringene ut mot sundet, så den tredje inn mot land som stabilisator. Juster ved behov.</p></div><div class="slide"><img class="slide-img" src="assets/high5.jpg" alt="Tilbake til land" loading="lazy"><span class="step-no">Steg 10</span><h3>Tilbake til land</h3><p>High five! Jobben er gjort.</p></div><div class="slide"><img class="slide-img" src="assets/redningsvest-1.jpg" alt="Sikkerhet i jolla" loading="lazy"><span class="step-no">Steg 11</span><h3>Sikkerhet i jolla</h3><p>Roeren og den som skyver flåten ut, bruker redningsvest. Tidlig på våren er vannet kaldt, så ingen skal stå lenger i vannet enn nødvendig.</p></div><div class="slide"><h3>Oppsummering</h3><p>Følg denne rekkefølgen for å sikre både effektivitet og sikkerhet under sjøsettingen.</p></div><div class="process-nav"><button class="prev">← Forrige</button><span class="count"></span><button class="next">Neste →</button></div></div><div class="continue"><button>Fortsett</button></div></section>
+<section class="part" hidden><h2>Når planen ikke går som forventet</h2>
+<div class="prose"><p>Når planen ikke går som forventet, kan det oppstå ulike situasjoner som krever vurdering og valg. For eksempel, hvis bare seks voksne møter opp til en dugnad som krever minst ti, bør man vurdere om det er tryggest å vente og forsøke å få tak i flere, eller om man skal utsette arbeidet til en annen dag. Det er viktig å tenke på sikkerheten og muligheten for å samle flere folk før man setter i gang.<br ><br >I en annen situasjon, hvis tidevannet når sitt høyeste punkt klokken 14 og dugnaden starter klokken 10, kan det være lurt å gjøre andre oppgaver først og vente med å bære tunge ting til tidevannet er på sitt høyeste. Slik kan man unngå unødvendig tungt arbeid og dra nytte av forholdene. Det er også viktig å unngå å vente for lenge, slik at det ikke blir for mørkt eller kaldt. Planlegging og fleksibilitet er nøkkelen når ting ikke går etter planen.</p></div>
+<h2><strong>Noe uforutsett skjer</strong></h2>
+<div class="prose"><p>Ta stilling til dilemmaene nedenfor</p></div>
+<div class="scenario"><h3>Scene 1: Bare seks voksne har møtt opp</h3><div class="scene-step" data-step="0"><div class="bubble"><p>Kari: "Klokka er 10 og dugnaden er i gang. Bare seks voksne har møtt opp. Vi kjører på, ikke sant?"</p></div><div class="choices"><button class="choice" data-ok="false" data-feedback="Nei, vi må være minst ti voksne. Med seks personer risikerer vi ryggskader.">Ja, vi tar det i kortere etapper</button><button class="choice" data-ok="true" data-feedback="Klokt">Vi venter og ringer rundt etter flere</button><button class="choice" data-ok="true" data-feedback="Det går, men det løser ikke noe">Vi utsetter til neste helg</button></div><p class="feedback" role="status"></p></div><div class="scene-step" data-step="1" hidden><div class="bubble"><p> Tidevannstabellen viser høyvann kl. 13. Dugnaden starter kl. 10. Hva gjør vi?</p></div><div class="choices"><button class="choice" data-ok="false" data-feedback="Nei, da må vi bære mye lenger distanse enn nødvendig."><strong>Vi bærer flåten med en gang, da er vi ferdige tidlig</strong></button><button class="choice" data-ok="true" data-feedback="Akkurat. Da jobber tidevannet for oss."><strong>Vi gjør de andre dugnadsoppgavene først og tar flåten rundt kl. 13–14.</strong></button></div><p class="feedback" role="status"></p></div><div class="scene-step done" hidden><div class="bubble"><p>Godt valgt! Med nok folk og riktig tidevann blir sjøsettingen både tryggere og lettere.</p></div><button class="restart">Start dilemmaene på nytt</button></div></div>
+<h2>Når skal oppgavene gjøres?</h2>
+<div class="prose"><p>Dra hver oppgave til riktig tidspunkt. Dette tester om du har fått med deg rekkefølgen på de viktigste oppgavene.</p></div>
+<div class="sorting"><ul><li data-answer="c291b8a0-2d1d-469d-b42c-8a02d55abbf6"><span>Send e-post til styret om å inkludere badeflåten i dugnaden</span><select aria-label="Tidspunkt"><option value="">Velg tidspunkt</option><option value="c291b8a0-2d1d-469d-b42c-8a02d55abbf6">2 måneder før</option><option value="0328eac5-7bd0-431b-a791-d2442acd6bec">4 uker før</option><option value="5a035834-2594-402f-a083-02bcad7cada7">1 uke før</option><option value="378b77b9-291b-478a-94c3-748f0165cc3e">Dugnadsdagen</option></select><span class="mark"></span></li><li data-answer="0328eac5-7bd0-431b-a791-d2442acd6bec"><span>Sjekk flottørene for sprekker</span><select aria-label="Tidspunkt"><option value="">Velg tidspunkt</option><option value="c291b8a0-2d1d-469d-b42c-8a02d55abbf6">2 måneder før</option><option value="0328eac5-7bd0-431b-a791-d2442acd6bec">4 uker før</option><option value="5a035834-2594-402f-a083-02bcad7cada7">1 uke før</option><option value="378b77b9-291b-478a-94c3-748f0165cc3e">Dugnadsdagen</option></select><span class="mark"></span></li><li data-answer="0328eac5-7bd0-431b-a791-d2442acd6bec"><span>Skrap slepetauet fri for tang og tare</span><select aria-label="Tidspunkt"><option value="">Velg tidspunkt</option><option value="c291b8a0-2d1d-469d-b42c-8a02d55abbf6">2 måneder før</option><option value="0328eac5-7bd0-431b-a791-d2442acd6bec">4 uker før</option><option value="5a035834-2594-402f-a083-02bcad7cada7">1 uke før</option><option value="378b77b9-291b-478a-94c3-748f0165cc3e">Dugnadsdagen</option></select><span class="mark"></span></li><li data-answer="5a035834-2594-402f-a083-02bcad7cada7"><span>Sjekk tidevannstabellen</span><select aria-label="Tidspunkt"><option value="">Velg tidspunkt</option><option value="c291b8a0-2d1d-469d-b42c-8a02d55abbf6">2 måneder før</option><option value="0328eac5-7bd0-431b-a791-d2442acd6bec">4 uker før</option><option value="5a035834-2594-402f-a083-02bcad7cada7">1 uke før</option><option value="378b77b9-291b-478a-94c3-748f0165cc3e">Dugnadsdagen</option></select><span class="mark"></span></li><li data-answer="378b77b9-291b-478a-94c3-748f0165cc3e"><span>Mobilisere voksne til å løfte badeflåten</span><select aria-label="Tidspunkt"><option value="">Velg tidspunkt</option><option value="c291b8a0-2d1d-469d-b42c-8a02d55abbf6">2 måneder før</option><option value="0328eac5-7bd0-431b-a791-d2442acd6bec">4 uker før</option><option value="5a035834-2594-402f-a083-02bcad7cada7">1 uke før</option><option value="378b77b9-291b-478a-94c3-748f0165cc3e">Dugnadsdagen</option></select><span class="mark"></span></li></ul><button class="check">Sjekk svarene</button><p class="feedback" role="status"></p></div><div class="continue"><button>Fortsett</button></div></section>
+<section class="part" hidden><h2>Slik ser det ut når jobben er gjort riktig</h2>
+<div class="prose"><p>Flåten ligger stabilt og flytter seg ikke i vinden. Badestigen vender mot stupestedet. Flåten ligger klar av hoppestedet. Ingen fikk vondt i ryggen.</p></div>
+<figure><a href="assets/kart_herfell-badeflate det-1.jpg" target="_blank" rel="noopener"><img class="" src="assets/kart_herfell-badeflate det-1.jpg" alt="Badeflåten&amp;nbsp;" loading="lazy"></a><figcaption><p>Badeflåten&nbsp;</p></figcaption></figure>
+<figure><a href="assets/kart_herfell-badeflate det-2.jpg" target="_blank" rel="noopener"><img class="" src="assets/kart_herfell-badeflate det-2.jpg" alt="Plassering av badeflåten om vinteren." loading="lazy"></a><figcaption><p>Plassering av badeflåten om vinteren.</p></figcaption></figure>
+<figure><a href="assets/tegning-badeflaten-moringe.jpg" target="_blank" rel="noopener"><img class="" src="assets/tegning-badeflaten-moringe.jpg" alt="Om plassering av moringene i vannet: Når badeflåten er slept til plasseringen midt i mellom Odden (også kalt &quot;stupesteinen&quot;) og stupeberget (&quot;hoppetstedet&quot;): Start med å plassere de to moringene ut mot sundet og deretter den tredje moringen inn mot bukta." loading="lazy"></a><figcaption><p>Om plassering av moringene i vannet: Når badeflåten er slept til plasseringen midt i mellom Odden (også kalt "<strong>stupesteinen</strong>") og stupeberget ("<strong>hoppetstedet</strong>"): Start med å plassere de to moringene ut mot sundet og deretter den tredje moringen inn mot bukta.</p></figcaption></figure>
+<div class="quiz" data-fc="Riktig!" data-fi="Ikke helt riktig. Prøv igjen."><p class="q">Hvor mange voksne trengs minst for å bære flåten?</p><label><input type="radio" name="b48ddd57-7368-4643-83fd-c9089d8b767b" data-correct="false" data-feedback="Dette er for få voksne til å bære flåten trygt."> 6</label><label><input type="radio" name="b48ddd57-7368-4643-83fd-c9089d8b767b" data-correct="false" data-feedback="Dette er fortsatt for få voksne til å bære flåten trygt."> 8</label><label><input type="radio" name="b48ddd57-7368-4643-83fd-c9089d8b767b" data-correct="true" data-feedback="Riktig! Minst 10 voksne trengs for å bære flåten trygt."> 10</label><label><input type="radio" name="b48ddd57-7368-4643-83fd-c9089d8b767b" data-correct="false" data-feedback="Dette er flere enn nødvendig, men minst 10 voksne trengs."> 12</label><button class="check">Sjekk svaret</button><p class="feedback" role="status"></p></div>
+<div class="prose"><p>Skriv tre linjer til den som gjør dette neste år:</p><ul><li>Hva gikk bra?</li><li>Hva var vanskelig?</li><li>Hva bør endres i sjekklisten?</li></ul><p>Send det til styret sammen med datoen for høstens vinteropplag.</p></div>
+<h2>Takk for forberedelsen! God badesesong!</h2>
+<figure><a href="assets/flaten-bukta-2.jpg" target="_blank" rel="noopener"><img class="" src="assets/flaten-bukta-2.jpg" alt="Badeflåten på land" loading="lazy"></a><figcaption><p>Badeflåten på land</p></figcaption></figure></section>
+<footer>
+  <p>Kurset er opprinnelig laget i prøveversjonen av Articulate Rise 360 i desember 2026, med eget manus, egne tegninger og egne bilder. Etter at prøveperioden gikk ut, er innholdet gjenskapt her som en enkel nettside, så det fortsatt kan vises. Utseende og interaksjoner er forenklet sammenlignet med Rise-versjonen.</p>
+  <p><a href="../">Tilbake til forsiden</a></p>
+</footer>
+</main>
+<script>
+  // Fortsett-knapper viser neste del
+  document.querySelectorAll('.continue button').forEach(btn => btn.addEventListener('click', () => {
+    const next = btn.closest('.part').nextElementSibling;
+    btn.parentElement.remove();
+    if (next) { next.hidden = false; next.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }));
+  // Snukort
+  document.querySelectorAll('.flashcard').forEach(c => c.addEventListener('click', () =>
+    c.setAttribute('aria-pressed', c.getAttribute('aria-pressed') === 'true' ? 'false' : 'true')));
+  // Kunnskapssjekk
+  document.querySelectorAll('.quiz').forEach(q => q.querySelector('.check').addEventListener('click', () => {
+    const picked = q.querySelector('input:checked'), fb = q.querySelector('.feedback');
+    if (!picked) { fb.textContent = 'Velg et svar først.'; fb.className = 'feedback'; return; }
+    const ok = picked.dataset.correct === 'true';
+    fb.textContent = picked.dataset.feedback || (ok ? q.dataset.fc : q.dataset.fi);
+    fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+  }));
+  // Prosess
+  document.querySelectorAll('.process').forEach(p => {
+    const slides = p.querySelectorAll('.slide'), prev = p.querySelector('.prev'), next = p.querySelector('.next'), count = p.querySelector('.count');
+    let i = 0;
+    const show = () => { slides.forEach((s, j) => s.classList.toggle('on', j === i)); prev.disabled = i === 0; next.disabled = i === slides.length - 1; count.textContent = (i + 1) + ' / ' + slides.length; };
+    prev.addEventListener('click', () => { i--; show(); }); next.addEventListener('click', () => { i++; show(); }); show();
+  });
+  // Sortering
+  document.querySelectorAll('.sorting').forEach(s => s.querySelector('.check').addEventListener('click', () => {
+    let right = 0; const rows = s.querySelectorAll('li');
+    rows.forEach(li => { const ok = li.querySelector('select').value === li.dataset.answer; const m = li.querySelector('.mark');
+      m.textContent = ok ? '✓' : '✗'; m.className = 'mark ' + (ok ? 'ok' : 'bad'); if (ok) right++; });
+    const fb = s.querySelector('.feedback');
+    fb.textContent = right === rows.length ? 'Alle riktige! Du har god kontroll på rekkefølgen.' : right + ' av ' + rows.length + ' riktige. Se på tidslinjen og prøv igjen.';
+    fb.className = 'feedback ' + (right === rows.length ? 'ok' : 'bad');
+  }));
+  // Scenario
+  document.querySelectorAll('.scenario').forEach(sc => {
+    const steps = sc.querySelectorAll('.scene-step');
+    const go = n => steps.forEach((s, j) => s.hidden = j !== n);
+    steps.forEach((st, n) => {
+      st.querySelectorAll('.choice').forEach(ch => ch.addEventListener('click', () => {
+        const fb = st.querySelector('.feedback'), ok = ch.dataset.ok === 'true';
+        fb.textContent = ch.dataset.feedback + (ok ? '' : ' Prøv igjen.'); fb.className = 'feedback ' + (ok ? 'ok' : 'bad');
+        if (ok) { st.querySelectorAll('.choice').forEach(b => b.disabled = true);
+          const nb = document.createElement('button'); nb.className = 'check'; nb.textContent = 'Videre'; nb.style.marginTop = '.5rem';
+          nb.addEventListener('click', () => { go(n + 1); }); fb.after(nb); }
+      }));
+      const r = st.querySelector('.restart');
+      if (r) r.addEventListener('click', () => {
+        sc.querySelectorAll('.feedback').forEach(f => { f.textContent = ''; f.className = 'feedback'; });
+        sc.querySelectorAll('.choice').forEach(b => b.disabled = false);
+        sc.querySelectorAll('.scene-step > .check').forEach(b => b.remove()); go(0);
+      });
+    });
+  });
+</script>
+</body>
 </html>
